@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Pranav Singh",
+    "email": "pranavsingh18@gmail.com",
+    "password": "PranavSingh@12",
+    "role": "student"
+  },
+  {
+    "name": "Pranav Singh",
+    "email": "pranavsingh1818@gmail.com",
+    "password": "PranavSingh@12",
+    "role": "student"
+  },
+  {
+    "name": "Pranav Singh",
+    "email": "pranavsingh18118@gmail.com",
+    "password": "PranavSingh@1212",
+    "role": "teacher"
+  }
+]

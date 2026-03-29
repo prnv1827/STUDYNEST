@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Groups — StudyNest{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>👥 My Groups</h2>
+    <p>{{ groups | length }} group{{ 's' if groups | length != 1 else '' }} joined</p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- Create & Join Forms -->
+  <div class="grid-2 mb-3">
+
+    <!-- Create Group -->
+    <div class="card">
+      <div class="card-header">
+        <h3>✨ Create a Group</h3>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('groups') }}">
+          <input type="hidden" name="action" value="create">
+          <div class="form-group">
+            <label for="group_name">Group Name</label>
+            <input type="text" id="group_name" name="group_name" class="form-control"
+                   placeholder="e.g. Physics Study Squad" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Create Group</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Join Group -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🔗 Join a Group</h3>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('groups') }}">
+          <input type="hidden" name="action" value="join">
+          <div class="form-group">
+            <label for="group_code">Group Code</label>
+            <input type="text" id="group_code" name="group_code" class="form-control"
+                   placeholder="Enter 6-character code (e.g. AB12CD)"
+                   maxlength="6" style="text-transform:uppercase;" required>
+          </div>
+          <button type="submit" class="btn btn-teal">Join Group</button>
+        </form>
+      </div>
+    </div>
+
+  </div><!-- /.grid-2 -->
+
+  <!-- My Groups -->
+  {% if groups %}
+  <div class="group-grid">
+    {% for group in groups %}
+    <div class="group-card">
+
+      <div class="group-card-top">
+        <div class="group-name">{{ group.name }}</div>
+        <div class="group-code" title="Click to copy" onclick="copyCode('{{ group.code }}')"
+             style="cursor:pointer;" title="Click to copy code">
+          {{ group.code }}
+        </div>
+      </div>
+
+      <div class="group-meta">
+        👤 {{ group.members | length }} member{{ 's' if group.members | length != 1 else '' }}
+        &nbsp;·&nbsp; Created {{ group.created_at[:10] }}
+      </div>
+
+      <div class="group-members">
+        {% for name in group.member_names %}
+        <span class="member-chip">{{ name }}</span>
+        {% endfor %}
+      </div>
+
+      <div class="group-actions">
+        <!-- Chat button -->
+        <a href="{{ url_for('chat') }}?group={{ group.code }}"
+           class="btn btn-secondary btn-sm">💬 Chat</a>
+
+        <!-- Video Call button -->
+        <button onclick="openVideoCall('{{ group.code }}')"
+                class="btn btn-teal btn-sm">📹 Video Call</button>
+
+        <!-- Notes button -->
+        <a href="{{ url_for('notes', group_code=group.code) }}"
+           class="btn btn-secondary btn-sm">📁 Notes</a>
+
+        <!-- Copy Code button -->
+        <button onclick="copyCode('{{ group.code }}')"
+                class="btn btn-secondary btn-sm" title="Copy invite code">
+          📋 Copy Code
+        </button>
+
+        <!-- Leave group -->
+        <form method="POST" action="{{ url_for('groups') }}"
+              onsubmit="return confirm('Leave this group?')" style="display:inline;">
+          <input type="hidden" name="action" value="leave">
+          <input type="hidden" name="group_code" value="{{ group.code }}">
+          <button type="submit" class="btn btn-danger btn-sm">Leave</button>
+        </form>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">👥</div>
+    <p>You haven't joined any groups yet.<br>Create one or enter a code to join!</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

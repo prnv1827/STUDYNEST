@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Chat — StudyNest{% endblock %}
+
+{% block content %}
+<div style="height:calc(100vh - 0px); display:flex; flex-direction:column;">
+
+  {% if not current_group %}
+  <!-- No group selected / no groups -->
+  <div class="page-header">
+    <div>
+      <h2>💬 Group Chat</h2>
+      <p>You haven't joined any groups yet</p>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="empty-state">
+      <div class="empty-icon">💬</div>
+      <p>
+        Join or create a group first!<br>
+        <a href="{{ url_for('groups') }}" class="btn btn-primary" style="margin-top:1rem;">Go to Groups</a>
+      </p>
+    </div>
+  </div>
+
+  {% else %}
+
+  <div class="chat-layout" style="flex:1;overflow:hidden;">
+
+    <!-- Group List Sidebar -->
+    <div class="chat-sidebar">
+      <div class="chat-sidebar-header">Groups</div>
+      <div class="chat-group-list">
+        {% for group in groups %}
+        <a href="{{ url_for('chat') }}?group={{ group.code }}"
+           class="chat-group-item {% if group.code == current_group.code %}active{% endif %}">
+          <div class="cg-name">{{ group.name }}</div>
+          <div class="cg-code">{{ group.code }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Chat Main -->
+    <div class="chat-main">
+
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <div>
+          <div class="ch-name">{{ current_group.name }}</div>
+          <div class="ch-meta">
+            {{ current_group.members | length }} member{{ 's' if current_group.members | length != 1 else '' }}
+            &nbsp;·&nbsp; Code: <code style="font-size:0.8rem;letter-spacing:0.05em;">{{ current_group.code }}</code>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button onclick="openVideoCall('{{ current_group.code }}')"
+                  class="btn btn-teal btn-sm">📹 Start Video Call</button>
+          <a href="{{ url_for('notes', group_code=current_group.code) }}"
+             class="btn btn-secondary btn-sm">📁 Notes</a>
+        </div>
+      </div>
+
+      <!-- Messages Area -->
+      <div class="messages-area" id="messagesArea">
+        <div class="chat-placeholder" style="text-align:center;margin:auto;color:var(--ink-muted);font-size:0.88rem;">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">💬</div>
+          Loading messages…
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input-area">
+        <input
+          type="text"
+          id="chatInput"
+          class="chat-input"
+          placeholder="Type a message… (Enter to send)"
+          autocomplete="off"
+        >
+        <button onclick="sendMessage()" class="btn btn-primary" style="border-radius:24px;padding:0.7rem 1.25rem;">
+          Send ➤
+        </button>
+      </div>
+
+    </div><!-- /.chat-main -->
+  </div><!-- /.chat-layout -->
+
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if current_group %}
+<script>
+  // Initialize live chat with current group and logged-in user
+  initChat("{{ current_group.code }}", "{{ user.email }}");
+</script>
+{% endif %}
+{% endblock %}

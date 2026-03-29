@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{% if user.role == 'teacher' %}Assignments{% else %}To-Do{% endif %} — StudyNest{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>{% if user.role == 'teacher' %}📝 Assignments{% else %}✅ My To-Do List{% endif %}</h2>
+    <p>
+      {{ tasks | selectattr('done') | list | length }} of {{ tasks | length }} completed
+    </p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- Add Task Form -->
+  <div class="add-form mb-3">
+    <p class="fw-bold mb-2" style="font-size:0.9rem;color:var(--ink-light);">
+      + Add {% if user.role == 'teacher' %}Assignment{% else %}Task{% endif %}
+    </p>
+    <form method="POST" action="{{ url_for('tasks') }}">
+      <input type="hidden" name="action" value="add">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" class="form-control"
+                 placeholder="e.g. Complete Chapter 3 notes" required>
+        </div>
+        <div class="form-group" style="max-width:220px;">
+          <label for="deadline">Deadline (optional)</label>
+          <input type="date" id="deadline" name="deadline" class="form-control">
+        </div>
+        <div class="form-group" style="flex:0;">
+          <label style="opacity:0;">‎</label>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Task List -->
+  {% if tasks %}
+  <div class="task-list">
+    {% for task in tasks %}
+    <div class="task-item {% if task.done %}done{% endif %}">
+
+      <!-- Toggle button -->
+      <form method="POST" action="{{ url_for('tasks') }}" style="display:contents;">
+        <input type="hidden" name="action" value="toggle">
+        <input type="hidden" name="task_id" value="{{ task.id }}">
+        <button type="submit" class="task-check" title="Mark as {% if task.done %}incomplete{% else %}complete{% endif %}">
+          {% if task.done %}✓{% endif %}
+        </button>
+      </form>
+
+      <div class="task-info">
+        <div class="task-title">{{ task.title }}</div>
+        <div class="task-deadline">
+          {% if task.deadline %}
+            📅 Due: {{ task.deadline }}
+          {% else %}
+            Added {{ task.created_at }}
+          {% endif %}
+          {% if task.done %}
+            &nbsp;·&nbsp; <span style="color:var(--success);font-weight:600;">✓ Done</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="task-actions">
+        <!-- Delete button -->
+        <form method="POST" action="{{ url_for('tasks') }}" onsubmit="return confirm('Delete this task?')">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="task_id" value="{{ task.id }}">
+          <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete">🗑</button>
+        </form>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <p>No tasks yet. Add your first one above!</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

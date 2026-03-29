@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StudyNest{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Mobile Sidebar Toggle -->
+<button class="mobile-toggle" id="mobileToggle" aria-label="Toggle sidebar">☰</button>
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar" id="sidebar">
+
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon">📚</div>
+        <span>StudyNest</span>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-name">{{ user.name }}</div>
+      <div class="user-role">{{ user.role }}</div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-label">Main</div>
+
+      <a href="{{ url_for('dashboard') }}"
+         class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+
+      <a href="{{ url_for('tasks') }}"
+         class="nav-item {% if request.endpoint == 'tasks' %}active{% endif %}">
+        <span class="nav-icon">✅</span>
+        {% if user.role == 'teacher' %}Assignments{% else %}To-Do{% endif %}
+      </a>
+
+      <a href="{{ url_for('attendance') }}"
+         class="nav-item {% if request.endpoint == 'attendance' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Attendance
+      </a>
+
+      <div class="nav-label">Collaboration</div>
+
+      <a href="{{ url_for('groups') }}"
+         class="nav-item {% if request.endpoint == 'groups' %}active{% endif %}">
+        <span class="nav-icon">👥</span> Groups
+      </a>
+
+      <a href="{{ url_for('chat') }}"
+         class="nav-item {% if request.endpoint == 'chat' %}active{% endif %}">
+        <span class="nav-icon">💬</span> Chat
+      </a>
+
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="nav-item" style="color:rgba(255,255,255,0.5);">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </div>
+
+  </nav>
+  <!-- ── End Sidebar ── -->
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+  <!-- ── End Main Content ── -->
+
+</div><!-- /.app-layout -->
+
+<!-- Video Call Modal (available on all pages) -->
+<div class="video-modal" id="videoModal">
+  <div class="video-container">
+    <button class="video-close" onclick="closeVideoCall()" title="End call">✕</button>
+    <iframe id="jitsiFrame" allow="camera; microphone; fullscreen; display-capture"></iframe>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

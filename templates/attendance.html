@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Attendance — StudyNest{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>📊 Attendance Tracker</h2>
+    <p>Track your class attendance per subject</p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- Add Subject Form -->
+  <div class="add-form mb-3">
+    <p class="fw-bold mb-2" style="font-size:0.9rem;color:var(--ink-light);">+ Add Subject</p>
+    <form method="POST" action="{{ url_for('attendance') }}">
+      <input type="hidden" name="action" value="add">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="subject">Subject Name</label>
+          <input type="text" id="subject" name="subject" class="form-control"
+                 placeholder="e.g. Mathematics" required>
+        </div>
+        <div class="form-group" style="max-width:170px;">
+          <label for="total">Total Classes</label>
+          <input type="number" id="total" name="total" class="form-control"
+                 min="0" placeholder="30" required>
+        </div>
+        <div class="form-group" style="max-width:170px;">
+          <label for="attended">Classes Attended</label>
+          <input type="number" id="attended" name="attended" class="form-control"
+                 min="0" placeholder="25" required>
+        </div>
+        <div class="form-group" style="flex:0;">
+          <label style="opacity:0;">‎</label>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Legend -->
+  <div class="flex gap-2 mb-3" style="font-size:0.82rem;flex-wrap:wrap;">
+    <span style="display:flex;align-items:center;gap:6px;">
+      <span style="width:12px;height:12px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+      ≥ 75% — Safe
+    </span>
+    <span style="display:flex;align-items:center;gap:6px;">
+      <span style="width:12px;height:12px;border-radius:50%;background:var(--warning);display:inline-block;"></span>
+      60–74% — Warning
+    </span>
+    <span style="display:flex;align-items:center;gap:6px;">
+      <span style="width:12px;height:12px;border-radius:50%;background:var(--danger);display:inline-block;"></span>
+      &lt; 60% — Danger
+    </span>
+  </div>
+
+  <!-- Attendance Cards -->
+  {% if records %}
+  <div class="att-grid">
+    {% for rec in records %}
+      {% if rec.percentage >= 75 %}
+        {% set level = 'high' %}
+      {% elif rec.percentage >= 60 %}
+        {% set level = 'medium' %}
+      {% else %}
+        {% set level = 'low' %}
+      {% endif %}
+
+    <div class="att-card">
+      <div class="att-subject">{{ rec.subject }}</div>
+
+      <div class="att-pct {{ level }}">{{ rec.percentage }}%</div>
+
+      <div class="att-bar-wrap">
+        <div class="att-bar {{ level }}" style="width: {{ [rec.percentage, 100] | min }}%;"></div>
+      </div>
+
+      <div class="att-detail">
+        <span>{{ rec.attended }} attended</span>
+        <span>{{ rec.total }} total</span>
+      </div>
+
+      {% if rec.percentage < 75 and rec.total > 0 %}
+      <div style="margin-top:0.75rem;font-size:0.8rem;color:var(--danger);background:rgba(193,18,31,0.07);padding:6px 10px;border-radius:6px;">
+        ⚠️ Need
+        {% set needed = ((0.75 * rec.total) - rec.attended) | int + 1 %}
+        {{ [needed, 0] | max }} more classes to reach 75%
+      </div>
+      {% endif %}
+
+      <div style="margin-top:1rem;">
+        <form method="POST" action="{{ url_for('attendance') }}"
+              onsubmit="return confirm('Remove {{ rec.subject }}?')">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="rec_id" value="{{ rec.id }}">
+          <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📅</div>
+    <p>No subjects added yet. Track your first subject above!</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

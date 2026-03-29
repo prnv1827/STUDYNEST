@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — StudyNest{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Welcome back, {{ user.name.split()[0] }} 👋</h2>
+    <p>
+      <span class="badge badge-{{ user.role }}">{{ user.role | title }}</span>
+      &nbsp;Here's your overview for today
+    </p>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- Stats Row -->
+  <div class="stats-grid mb-3">
+
+    <div class="stat-card">
+      <div class="stat-icon orange">✅</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.tasks_done }}/{{ stats.tasks_total }}</div>
+        <div class="stat-label">
+          {% if user.role == 'teacher' %}Assignments Done{% else %}Tasks Completed{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon teal">📊</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.subjects }}</div>
+        <div class="stat-label">Subjects Tracked</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.groups }}</div>
+        <div class="stat-label">My Groups</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">💬</div>
+      <div class="stat-info">
+        <div class="stat-value">Live</div>
+        <div class="stat-label">Group Chat</div>
+      </div>
+    </div>
+
+  </div><!-- /.stats-grid -->
+
+  <!-- Quick Access -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3>Quick Access</h3>
+    </div>
+    <div class="card-body">
+      <div class="quick-grid">
+
+        <a href="{{ url_for('tasks') }}" class="quick-card">
+          <span class="q-icon">📝</span>
+          <div class="q-title">{% if user.role == 'teacher' %}Assignments{% else %}To-Do List{% endif %}</div>
+          <div class="q-sub">{{ stats.tasks_total }} tasks</div>
+        </a>
+
+        <a href="{{ url_for('attendance') }}" class="quick-card">
+          <span class="q-icon">📅</span>
+          <div class="q-title">Attendance</div>
+          <div class="q-sub">{{ stats.subjects }} subjects</div>
+        </a>
+
+        <a href="{{ url_for('groups') }}" class="quick-card">
+          <span class="q-icon">👥</span>
+          <div class="q-title">Groups</div>
+          <div class="q-sub">Create or join</div>
+        </a>
+
+        <a href="{{ url_for('chat') }}" class="quick-card">
+          <span class="q-icon">💬</span>
+          <div class="q-title">Group Chat</div>
+          <div class="q-sub">Live messaging</div>
+        </a>
+
+        <div class="quick-card" onclick="openVideoCall('general')" style="cursor:pointer;">
+          <span class="q-icon">📹</span>
+          <div class="q-title">Video Call</div>
+          <div class="q-sub">Start instantly</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips Card -->
+  <div class="card" style="border-left: 4px solid var(--accent);">
+    <div class="card-body" style="display:flex;gap:1rem;align-items:center;">
+      <span style="font-size:2rem;">💡</span>
+      <div>
+        <div class="fw-bold mb-1">
+          {% if user.role == 'teacher' %}
+            Create a group and share the code with your students!
+          {% else %}
+            Ask your teacher for a group code to collaborate.
+          {% endif %}
+        </div>
+        <p class="text-muted">
+          Groups let you chat in real-time and start video calls together.
+          <a href="{{ url_for('groups') }}" style="color:var(--accent);font-weight:600;">Go to Groups →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page-body -->
+{% endblock %}
